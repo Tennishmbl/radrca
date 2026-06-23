@@ -1,0 +1,225 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* General Card Styles */
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-blue {
+        background-color: #007BFF;
+        color: white;
+    }
+
+    .card-yellow {
+        background-color: #FFD700;
+        color: black;
+    }
+
+    .card-green {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .card-body {
+        padding: 30px;
+        text-align: center;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .card-text {
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    /* Dashboard Title */
+    h1 {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+    }
+
+    .badge-img {
+        width: 50px;
+        height: auto;
+        margin-right: 10px;
+        margin-left: 10px;
+    }
+
+    .row.mb-3 {
+        margin-bottom: 30px;
+    }
+
+    /* Icon Styles */
+    .card-title i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+    }
+
+</style>
+
+<div class="container text-center">
+    <h1>
+        <img src="{% static 'dist/img/log.png' %}" alt="Logo" 
+             class="brand-image img-circle elevation-2" 
+             style="max-width: 300px; max-height: 300px; border: 2px solid #fff; 
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+        Dashboard
+        <img src="{% static 'dist/img/log.png' %}" alt="Logo" 
+             class="brand-image img-circle elevation-2" 
+             style="max-width: 300px; max-height: 300px; border: 2px solid #fff; 
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+    </h1>
+
+    <!-- First Row of Cards -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="card card-blue">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-users"></i>Total Agents</h5>
+                    <p class="card-text">{{ total_agents }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-yellow">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-user-injured"></i>Total Agents</h5>
+                    <p class="card-text">{{ total_agents }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-green">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-file-alt"></i>Forms</h5>
+                    <p class="card-text">{{ total_input }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row of Cards (Fixed Structure) -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="card card-blue">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-weight-hanging"></i>Total Output For Month</h5>
+                    <p class="card-text">{{ total_output }} kg</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-yellow">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-cogs"></i>Total Input for Month</h5>
+                    <p class="card-text">{{ total_input }} kg</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-blue">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-money-bill-alt"></i>Total Cash Given</h5>
+                    <p class="card-text">${{ total_cash_dispatched|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Third Row of Cards -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="card card-blue">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-cogs"></i>Total Input for Month</h5>
+                    <p class="card-text">{{ total_input }} kg</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-yellow">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-user-slash"></i>Forms</h5>
+                    <p class="card-text">{{total_input }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-green">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-check-circle"></i>forms</h5>
+                    <p class="card-text">{{ total_input }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <canvas id="vehicleBarChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js"></script> <!-- FontAwesome icons -->
+<script>
+    // Directly embedding JSON data
+    var labels = {{ labels|safe }};
+    var data = {{ data|safe }};
+
+    var ctx = document.getElementById('vehicleBarChart').getContext('2d');
+    var vehicleBarChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Number of Vehicles by Type',
+                data: data,
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Vehicles'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Vehicle Types'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

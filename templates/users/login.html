@@ -1,0 +1,97 @@
+{% load static %}
+{% load crispy_forms_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+    <title>Rudra</title>
+
+    <link rel="stylesheet" href="{% static 'assets/css/app.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/bundles/bootstrap-social/bootstrap-social.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/custom.css' %}">
+
+    <style>
+        /* Slideshow Background */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            animation: slideShow 15s infinite linear;
+        }
+
+        /* Define the slideshow animation */
+        @keyframes slideShow {
+            0% {    
+                background-image: url("{% static 'dist/img/Busheling-1-1024x768-1.jpg' %}");
+            }
+            33% {
+                background-image: url("{% static 'dist/img/scrap1.jpg' %}");
+            }
+            66% {
+                background-image: url("{% static 'dist/img/scrap-metal-768x768.jpg' %}");
+            }
+            100% {
+                background-image: url("{% static 'dist/img/csrcap.jpg' %}");
+            }
+        }
+
+        /* To ensure the form remains visible */
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader"></div>
+    <div id="app">
+        <section class="section">
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-12 col-sm-8 offset-sm-2 col-md-6 offset-md-3 col-lg-6 offset-lg-3 col-xl-4 offset-xl-4">
+                        <div>
+                            <h3 class="text-center text-white">RUDRA SCRAP MANAGEMENT SYSTEM</h3>
+                        </div>
+                        <div class="card card-secondary shadow-lg">
+                            <div class="card-header justify-content-center shadow-lg">
+                                <h4>RUDRA</h4>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST">
+                                    <div class="form-group">
+                                        {% csrf_token %}
+                                        {{ form|crispy }}
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary btn-lg btn-block" tabindex="4">
+                                            Login
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="mt-5 text-muted text-center">
+                                    Forgot Password? <a href="{% url 'password_reset' %}">Reset</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- General JS Scripts -->
+    <script src="{% static 'assets/js/app.min.js' %}"></script>
+    <script src="{% static 'assets/js/scripts.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+</body>
+
+</html>

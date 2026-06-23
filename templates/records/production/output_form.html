@@ -1,0 +1,43 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-secondary text-white">
+            <h4>Record Output for Furnace Deposition</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="total_weight">Total Weight Deposited in Furnace</label>
+                    <input type="number" class="form-control" value="{{ production.total_weight_deposited_in_furnace }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="output">Output</label>
+                    <input type="number" class="form-control" name="output" id="output" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="burning_loss">Burning Loss (Auto-calculated)</label>
+                    <input type="number" class="form-control" id="burning_loss" readonly>
+                </div>
+
+                <button type="submit" class="btn btn-success">Save Output</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('output').addEventListener('input', function () {
+        let totalWeight = parseFloat("{{ production.total_weight_deposited_in_furnace }}");
+        let output = parseFloat(this.value) || 0;
+        let burningLoss = totalWeight - output;
+
+        document.getElementById('burning_loss').value = burningLoss.toFixed(2);
+    });
+</script>
+{% endblock %}

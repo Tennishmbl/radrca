@@ -1,0 +1,8 @@
+{% extends 'index.html' %}
+
+{% block content %}
+    <div class="alert alert-success">
+        <strong>Success!</strong> The deposition has been successfully recorded.
+    </div>
+    <a href="{% url 'capture_deposition' %}" class="btn btn-primary">Capture Another Deposition</a>
+{% endblock %}

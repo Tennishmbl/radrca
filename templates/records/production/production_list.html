@@ -1,0 +1,146 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block links %}
+<link rel="stylesheet" href="{% static 'assets/bundles/datatables/datatables.min.css' %}">
+<link rel="stylesheet" href="{% static 'assets/bundles/datatables/DataTables-1.10.16/css/dataTables.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card card-secondary shadow-lg">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mr-auto">Production List</h4>
+                <a class="btn btn-outline-primary" href="{% url 'create_production' %}">
+                    <i class="fa fa-plus"></i> Add New Production
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="productionTable" style="width:100%;">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>Date to Furnace</th>
+                                <th>Total Weight Deposited</th>
+                                <th>Cane</th>
+                                <th>Steel</th>
+                                <th>Radiator</th>
+                                <th>General</th>
+                                <th>Aluminum</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for production in productions %}
+                            <tr>
+                                <td>{{ production.date_to_furnace }}</td>
+                                <td>{{ production.total_weight_deposited_in_furnace }}</td>
+                                <td>{{ production.cane }}</td>
+                                <td>{{ production.steel }}</td>
+                                <td>{{ production.radiator }}</td>
+                                <td>{{ production.general }}</td>
+                                <td>{{ production.aluminum }}</td>
+                                <td>
+                                    <!-- View Button (Opens Modal) -->
+                                    <a href="#" class="btn btn-info btn-sm" onclick="openProductionDetailModal('{{ production.pk }}')">View</a>
+                                    <!-- Record Output Button (Opens Modal with pk passed) -->
+                                    <button class="btn btn-success btn-sm" onclick="openRecordOutputModal('{{ production.pk }}')">
+                                        Record Output
+                                    </button>
+                                    <!-- Delete Form -->
+                                    <form action="{% url 'delete_production' production.pk %}" method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center">No Productions Found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Production Detail Modal -->
+<div class="modal fade" id="productionDetailModal" tabindex="-1" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Production Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <iframe id="modalFrame" src="" width="100%" height="500px" style="border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Record Output Modal -->
+<div class="modal fade" id="recordOutputModal" tabindex="-1" role="dialog" aria-labelledby="recordOutputModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="recordOutputModalTitle">Record Output</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <iframe id="recordOutputFrame" src="" width="100%" height="500px" style="border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'assets/bundles/datatables/datatables.min.js' %}"></script>
+<script src="{% static 'assets/bundles/datatables/DataTables-1.10.16/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'assets/bundles/jquery-ui/jquery-ui.min.js' %}"></script>
+<script src="{% static 'assets/js/page/datatables.js' %}"></script>
+
+<!-- DataTables Export Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.1.0/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.1.0/js/buttons.html5.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#productionTable').DataTable({
+            dom: 'Bfrtip',
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: 'Export to Excel',
+                    title: 'Production List',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6]
+                    }
+                }
+            ]
+        });
+    });
+
+    function openProductionDetailModal(productionId) {
+        var url = "{% url 'production_detail' 0 %}".replace('0', productionId);
+        document.getElementById('modalFrame').src = url;
+        $('#productionDetailModal').modal('show');
+    }
+
+    function openRecordOutputModal(productionId) {
+        var url = "{% url 'record_output' 0 %}".replace('0', productionId);
+        document.getElementById('recordOutputFrame').src = url;
+        $('#recordOutputModal').modal('show');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block links %}
+<link rel="stylesheet" href="{% static 'assets/bundles/datatables/datatables.min.css' %}">
+<link rel="stylesheet"
+    href="{% static 'assets/bundles/datatables/DataTables-1.10.16/css/dataTables.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card card-secondary shadow-lg">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mr-auto">District Details</h4>
+                <a class="btn btn-outline-primary" href="{% url 'district_list' %}"><i class="fa fa-arrow-left"> </i> Back to Districts</a>
+            </div>
+            <div class="card-body">
+                <h5>District Information</h5>
+                <table class="table table-striped">
+                    <tr>
+                        <th>District Name:</th>
+                        <td>{{ district.districtname }}</td>
+                    </tr>
+                
+              
+                    <!-- Add any additional fields here -->
+                </table>
+                <div class="d-flex justify-content-end">
+                    <a class="btn btn-outline-primary" href="{% url 'district_update' district.pk %}">
+                        <i class="fas fa-edit"> </i> Edit</a>
+                    <a class="btn btn-outline-danger" href="{% url 'district_delete' district.pk %}">
+                        <i class="fas fa-trash"> </i> Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block scripts %}
+<script src="{% static 'assets/bundles/datatables/datatables.min.js' %}"></script>
+<script src="{% static 'assets/bundles/datatables/DataTables-1.10.16/js/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'assets/bundles/jquery-ui/jquery-ui.min.js' %}"></script>
+<script src="{% static 'assets/js/page/datatables.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Existing Scrap Report Card -->
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white text-center">
+            {% if week %}
+                <h3 class="mb-0">Scrap Report - Week {{ week }} of {{ year }}</h3>
+            {% else %}
+                <h3 class="mb-0">Scrap Report - {{ month }} {{ year }}</h3>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="scrapReportTable" class="table table-bordered table-hover">
+                    <thead class="thead-dark">
+                  
+                    </thead>
+                    <tbody>
+                        {% for data in scrap_data %}
+                 
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">No scrap records for this period.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light text-center">
+            <h4 class="mb-0">
+                Total Scrap Collected: <span class="text-primary font-weight-bold">{{ total_scrap }} KG</span>
+            </h4>
+        </div>
+    </div>
+
+    <!-- New Card for Total Cash Dispatched -->
+    <div class="card shadow-lg mt-4">
+        <div class="card-header bg-success text-white text-center">
+            <h3 class="mb-0">Total Cash Dispatched - {{ month }} {{ year }}</h3>
+        </div>
+        <div class="card-body text-center">
+            <h4 class="mb-0">
+                <span class="text-success font-weight-bold">${{ total_cash_dispatched|floatformat:2 }}</span>
+            </h4>
+        </div>
+    </div>
+
+    <!-- Chart for Total Scrap Delivered vs Total Cash Dispatched -->
+    <div class="card shadow-lg mt-4">
+        <div class="card-header bg-info text-white text-center">
+            <h3 class="mb-0">Scrap vs Cash Report - {{ month }} {{ year }}</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="scrapCashChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- Include DataTables CSS and JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Initialize DataTables -->
+<script>
+    $(document).ready(function() {
+        $('#scrapReportTable').DataTable({
+            "paging": true,  // Pagination enabled
+            "pageLength": 50,  // Show 50 rows per page
+            "searching": true,  // Enable search functionality
+            "ordering": true,  // Allow sorting by columns
+            "info": true,  // Show info about total records
+            "lengthChange": false,  // Disable the "Show entries" dropdown to avoid clutter
+            "dom": 'Bfrtip',  // To include buttons for exporting if necessary
+            "buttons": ['copy', 'csv', 'excel', 'pdf'],  // Buttons to export data if needed
+            "order": [[1, 'desc']],  // Default sorting by Total Scrap Delivered (descending)
+            "responsive": true  // Make the table responsive
+        });
+    });
+</script>
+
+<!-- Render the Chart.js Graph -->
+<script>
+    var ctx = document.getElementById('scrapCashChart').getContext('2d');
+    var scrapCashChart = new Chart(ctx, {
+        type: 'bar',  // Bar chart
+        data: {
+            labels: ['Total Scrap Delivered', 'Total Cash Dispatched'], // Labels for x-axis
+            datasets: [{
+                label: 'Amount in KG / USD',
+                data: [
+                    {{ total_scrap }},  // Total scrap delivered (in KG)
+                    {{ total_cash_dispatched|floatformat:2 }}  // Total cash dispatched (in USD)
+                ],
+                backgroundColor: ['#007bff', '#28a745'],  // Different colors for each bar
+                borderColor: ['#0056b3', '#218838'],  // Border colors
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            if (value % 1 === 0) {
+                                return value; // Only display whole numbers
+                            }
+                        }
+                    }
+                }
+            },
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(tooltipItem) {
+                            return tooltipItem.raw.toLocaleString(); // Format numbers with commas
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 col-md-8 offset-md-2">
+        <div class="card card-primary shadow-lg">
+            <div class="card-header text-center" style="background-color: slategray;">
+                <h4 class="header-title">Production Details</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Date to Furnace:</strong> {{ production.date_to_furnace }}</p>
+                <p><strong>Total Weight Deposited:</strong> {{ production.total_weight_deposited_in_furnace }} kg</p>
+                <p><strong>Output:</strong> {{ production.output }} kg</p>
+
+                {% if burning_loss is not None %}
+                <p><strong>Burning Loss:</strong> {{ burning_loss }} kg</p>
+                {% endif %}
+
+                <div class="modal-footer d-flex justify-content-between">
+                    <a href="{% url 'update_production' production.pk %}" class="btn btn-warning">Edit</a>
+                    <button type="button" class="btn btn-outline-secondary ml-auto" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

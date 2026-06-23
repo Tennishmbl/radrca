@@ -1,0 +1,109 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="card shadow-lg border-0 rounded-lg mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+        <h4 class="mr-auto">Agent {{ agent.first_name }} {{ agent.second_name }} {{ agent.surname }}   {{agent.nr}}</h4>
+        <a href="{% url 'add_agent_activity' pk=agent.pk %}" class="btn btn-green btn-sm" style="font-size: 1.2rem;">Add New Activity</a>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Full Name:</strong> {{ agent.first_name }} {{ agent.second_name }} {{ agent.surname }}</li>
+                            <li class="list-group-item"><strong>Date of Birth:</strong> {{ agent.dob|date:"Y-m-d" }}</li>
+                            <li class="list-group-item"><strong>Sex:</strong> {{ agent.sex }}</li>
+                            <li class="list-group-item"><strong>Mobile No:</strong> {{ agent.mobile_no }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Sales Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Total Sales (kg):</strong> {{ total_sales }}</li>
+                            <li class="list-group-item"><strong>Date Created:</strong> {{ agent.date_created|date:"Y-m-d H:i" }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Additional Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Any Notes:</strong> {{ agent.notes }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h5 class="font-weight-bold">Agent Activities</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Amount Given</th>
+                            <th>Estimated Scrap Weight (kg)</th>
+                            <th>Scrap Weight Delivered</th>
+                            <th>Amount Returned</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Date Collected</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in activities %}
+                        <tr>
+                            <td>{{ activity.amount_given }}</td>
+                            <td>{{ activity.estimated_scrap_weight }}</td>
+                            <td>{{ activity.scrap_delivered_weight }}</td>
+                            <td>{{ activity.amount_returned }}</td>
+                            <td>{{ activity.balance }}</td>
+                            <td>
+                                {% if activity.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif activity.status == 'Completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Unknown</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ activity.date_collected }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No Activities Found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <!-- Add Total Sales Row -->
+                    <tfoot>
+                        <tr class="table-primary">
+                            <td colspan="2" class="text-right font-weight-bold">Total Sales (kg):</td>
+                            <td class="font-weight-bold">{{ total_sales }}</td>
+                            <td colspan="4"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

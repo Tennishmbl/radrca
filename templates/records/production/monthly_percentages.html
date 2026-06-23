@@ -1,0 +1,141 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold"> Percentages for {{ month }}/{{ year }}</h2>
+    <p class="text-muted">A detailed breakdown of material contributions</p>
+  </div>
+  <div class="row g-4">
+    <!-- Material Percentages Card -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white border-0">
+          <h5 class="mb-0">Production Material Breakdown</h5>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            Cane
+            <span class="badge bg-primary rounded-pill">{{ percentages.cane_percent|floatformat:2 }}%</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            Steel
+            <span class="badge bg-secondary rounded-pill">{{ percentages.steel_percent|floatformat:2 }}%</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            Radiator
+            <span class="badge bg-success rounded-pill">{{ percentages.radiator_percent|floatformat:2 }}%</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            General
+            <span class="badge bg-danger rounded-pill">{{ percentages.general_percent|floatformat:2 }}%</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            Aluminum
+            <span class="badge bg-warning text-dark rounded-pill">{{ percentages.aluminum_percent|floatformat:2 }}%</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <!-- Chart Card -->
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white border-0">
+          <h5 class="mb-0">Material Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="materialChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Include Chart.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Check for the canvas element
+    const canvas = document.getElementById('materialChart');
+    if (!canvas) {
+      console.error("Canvas element 'materialChart' not found.");
+      return;
+    }
+    
+    // Prepare data ensuring numeric conversion
+    const data = {
+  labels: ['Cane', 'Steel', 'Radiator', 'General', 'Aluminum'],
+  datasets: [{
+    label: 'Material Percentage',
+    data: [
+      parseFloat("{{ percentages.cane_percent|default:'0' }}"),
+      parseFloat("{{ percentages.steel_percent|default:'0' }}"),
+      parseFloat("{{ percentages.radiator_percent|default:'0' }}"),
+      parseFloat("{{ percentages.general_percent|default:'0' }}"),
+      parseFloat("{{ percentages.aluminum_percent|default:'0' }}")
+    ],
+    backgroundColor: [
+      'rgba(54, 162, 235, 0.75)',
+      'rgba(153, 102, 255, 0.75)',
+      'rgba(75, 192, 192, 0.75)',
+      'rgba(255, 159, 64, 0.75)',
+      'rgba(255, 205, 86, 0.75)'
+    ],
+    borderColor: [
+      'rgba(54, 162, 235, 1)',
+      'rgba(153, 102, 255, 1)',
+      'rgba(75, 192, 192, 1)',
+      'rgba(255, 159, 64, 1)',
+      'rgba(255, 205, 86, 1)'
+    ],
+    borderWidth: 1
+  }]
+};
+
+    // Chart configuration with improved options
+    const config = {
+      type: 'pie',  // You may switch to 'doughnut' for a different look
+      data: data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 20,
+              padding: 15,
+              font: {
+                size: 14,
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                let label = context.label || '';
+                if (label) {
+                  label += ': ';
+                }
+                if (context.parsed !== null) {
+                  label += context.parsed.toFixed(2) + '%';
+                }
+                return label;
+              }
+            }
+          },
+          title: {
+            display: false
+          }
+        }
+      }
+    };
+
+    // Render the chart
+    new Chart(canvas, config);
+  });
+</script>
+{% endblock %}
